@@ -1,8 +1,9 @@
 import streamlit as st
-from core.config import DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, ROLES
+from core.config import ROLES
 from core.database import audit, get_session
 from core.security import can, hash_password, verify_password
-from core.ui import df_or_empty, provider_status, render_byok_inputs
+from core.ui import (df_or_empty, provider_status, render_byok_inputs,
+                     render_model_picker)
 from database.models import AuditLog, User
 
 
@@ -15,12 +16,8 @@ def render(user):
         "Provider", ["Groq", "Gemini"],
         index=["Groq", "Gemini"].index(st.session_state.get("provider", "Groq")),
         horizontal=True)
-    c1, c2 = st.columns(2)
-    st.session_state["groq_model"] = c1.text_input(
-        "Groq model", st.session_state.get("groq_model", DEFAULT_GROQ_MODEL))
-    st.session_state["gemini_model"] = c2.text_input(
-        "Gemini model", st.session_state.get("gemini_model", DEFAULT_GEMINI_MODEL))
     render_byok_inputs()
+    render_model_picker()
     st.info(f"Active: {provider_status()}. "
             "The app never switches providers silently; failures are shown to you.")
     st.subheader("Change my password")

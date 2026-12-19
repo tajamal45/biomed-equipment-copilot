@@ -64,7 +64,8 @@ pip install -r requirements.txt
 
 API keys are **BYOK (bring your own key)**: after signing in, each user pastes
 their own free Groq key (console.groq.com) or Gemini key (aistudio.google.com)
-in **Settings** (or the key panel on the Assistant page). The key is kept only
+in **Settings** (or the key panel on the Assistant page), tap **Load models
+from my key**, and pick from the dropdown of models that key can actually use. The key is kept only
 in that browser session — never written to the database, disk, logs, or GitHub —
 and usage counts against the user's own quota. No server API key is needed.
 

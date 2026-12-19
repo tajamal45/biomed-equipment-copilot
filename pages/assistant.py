@@ -1,7 +1,8 @@
 import streamlit as st
 from ai.rag_engine import answer_question
 from core.database import audit, get_session
-from core.ui import get_provider, provider_status, render_byok_inputs
+from core.ui import (get_provider, provider_status, render_byok_inputs,
+                     render_model_picker)
 from database.models import Equipment
 
 EXAMPLES = ["What does the manufacturer document about this fault code?",
@@ -16,10 +17,15 @@ def render(user):
     st.title("🤖 Ask AI")
     st.caption("Answers come only from the manual for the exact model you pick, "
                "with page numbers. " + provider_status())
-    st.markdown("#### Step 1 · Your API key")
-    with st.expander("🔑 Paste your Groq or Gemini key (BYOK)",
+    st.markdown("#### Step 1 · Your API key and model")
+    with st.expander("🔑 Paste your key, then pick a model (BYOK)",
                      expanded=not get_provider().configured):
+        st.session_state["provider"] = st.radio(
+            "Provider", ["Groq", "Gemini"],
+            index=["Groq", "Gemini"].index(st.session_state.get("provider", "Groq")),
+            horizontal=True)
         render_byok_inputs()
+        render_model_picker()
     with get_session() as s:
         equipment = s.query(Equipment).order_by(Equipment.equipment_name).all()
         if not equipment:
