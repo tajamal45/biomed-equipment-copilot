@@ -10,6 +10,7 @@ CSS = """
 <style>
 :root{--navy:#0f2a44;--blue:#1769c2;--grey:#f4f6f8;--border:#dbe3ea;--muted:#5b6b7a}
 .stApp{background:#fbfcfd;color:var(--navy)}
+[data-testid="stSidebarNav"]{display:none}
 section[data-testid="stSidebar"]{background:#0f2a44}
 section[data-testid="stSidebar"] *{color:#e8eff5 !important}
 section[data-testid="stSidebar"] .stRadio label{padding:.35rem .5rem;border-radius:8px}
