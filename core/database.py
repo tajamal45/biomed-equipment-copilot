@@ -4,7 +4,7 @@ import os
 from contextlib import contextmanager
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from core.config import DATABASE_URL
+from core.config import DATABASE_URL, get_secret
 from core.logging_config import get_logger
 from database.models import AuditLog, Base, User
 
@@ -37,7 +37,7 @@ def init_db() -> None:
     with get_session() as s:
         if s.query(User).count() == 0:
             from core.security import hash_password
-            pw = os.getenv("ADMIN_PASSWORD", "admin123")
-            s.add(User(username=os.getenv("ADMIN_USERNAME", "admin"),
+            pw = get_secret("ADMIN_PASSWORD") or "admin123"
+            s.add(User(username=get_secret("ADMIN_USERNAME") or "admin",
                        password_hash=hash_password(pw), role="Administrator"))
             log.warning("Seeded first administrator account. Change the password immediately.")
