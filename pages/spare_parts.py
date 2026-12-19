@@ -7,7 +7,7 @@ from services.spare_parts_service import search_parts
 
 
 def render(user):
-    st.title("Spare Parts Reference")
+    st.title("🔩 Spare Parts")
     st.caption("Documentation-based only. Part numbers are never generated or guessed, "
                "and no substitutions are recommended. Every entry needs a manual + page.")
     with get_session() as s:

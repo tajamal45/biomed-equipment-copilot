@@ -9,7 +9,7 @@ from services.manual_service import add_manual, delete_manual
 
 
 def render(user):
-    st.title("Manual Library")
+    st.title("📚 Manuals")
     st.caption("Manufacturer PDFs only. Every chunk stays linked to its manual and page; "
                "manuals are never merged across models.")
     with get_session() as s:

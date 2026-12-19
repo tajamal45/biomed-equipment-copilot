@@ -14,7 +14,7 @@ def _download(df, name):
 
 
 def render(user):
-    st.title("Reports & Analytics")
+    st.title("📊 Reports")
     st.caption("All figures come from database records.")
     with get_session() as s:
         equipment = s.query(Equipment).all()

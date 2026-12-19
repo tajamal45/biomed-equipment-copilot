@@ -7,7 +7,7 @@ from services.ticket_service import create_ticket, draft_ticket, set_status
 
 
 def render(user):
-    st.title("Maintenance Tickets")
+    st.title("🎫 Tickets")
     with get_session() as s:
         equipment = s.query(Equipment).all()
         if not equipment:

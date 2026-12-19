@@ -13,28 +13,36 @@ EXAMPLES = ["What does the manufacturer document about this fault code?",
 
 
 def render(user):
-    st.title("AI Equipment Assistant")
-    st.caption(f"Provider: {provider_status()} · Answers use only manuals for the exact "
-               "selected model, with page citations. Change provider in Settings.")
-    with st.expander("🔑 Your API key (BYOK)", expanded=not get_provider().configured):
+    st.title("🤖 Ask AI")
+    st.caption("Answers come only from the manual for the exact model you pick, "
+               "with page numbers. " + provider_status())
+    st.markdown("#### Step 1 · Your API key")
+    with st.expander("🔑 Paste your Groq or Gemini key (BYOK)",
+                     expanded=not get_provider().configured):
         render_byok_inputs()
     with get_session() as s:
         equipment = s.query(Equipment).order_by(Equipment.equipment_name).all()
         if not equipment:
-            st.info("Add equipment first (Equipment Registry), then upload its manual. "
-                    "The assistant will not guess a model.")
+            st.info("First add your equipment (Equipment page), then upload its manual (Manuals page).")
             return
         labels = {e.label: e.id for e in equipment}
-        pick = st.selectbox("Equipment (exact manufacturer + model)", list(labels))
+        st.markdown("#### Step 2 · Choose the equipment")
+        pick = st.selectbox("Equipment", list(labels), label_visibility="collapsed")
         e = s.get(Equipment, labels[pick])
-        st.markdown(f"Searching manuals for **{e.manufacturer} {e.model_number}** only.")
-        example = st.selectbox("Example questions", [""] + EXAMPLES)
-        question = st.text_area("Your question", value=example, height=90,
-                                placeholder="e.g. What does the manual document about fault code E42?")
+        st.caption(f"Searching manuals for **{e.manufacturer} {e.model_number}** only.")
+        st.markdown("#### Step 3 · Ask your question")
+        st.caption("Tap an example, or type your own:")
+        cols = st.columns(3)
+        for i, ex in enumerate(EXAMPLES[:3]):
+            if cols[i].button(ex, key=f"ex_{i}", width="stretch"):
+                st.session_state["question"] = ex
+        question = st.text_area("Your question", key="question", height=90,
+                                label_visibility="collapsed",
+                                placeholder="e.g. What does fault code E42 mean?")
         consent = st.checkbox(
-            "I authorize sending the retrieved manual excerpts for this question to the "
-            "selected external AI provider. (No patient or confidential hospital data.)")
-        if st.button("Ask", type="primary"):
+            "Send the matching manual pages to the AI to write the answer "
+            "(no patient or confidential hospital data)")
+        if st.button("Ask AI", type="primary", width="stretch"):
             if not question.strip():
                 st.error("Enter a question.")
                 return

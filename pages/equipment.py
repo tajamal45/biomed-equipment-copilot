@@ -45,7 +45,7 @@ def _form(s, user, existing=None):
 
 
 def render(user):
-    st.title("Equipment Registry")
+    st.title("🩺 Equipment")
     with get_session() as s:
         all_eq = s.query(Equipment).all()
         c1, c2, c3, c4 = st.columns(4)

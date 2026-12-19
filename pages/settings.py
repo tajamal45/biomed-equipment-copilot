@@ -7,7 +7,7 @@ from database.models import AuditLog, User
 
 
 def render(user):
-    st.title("Settings")
+    st.title("⚙ Settings")
     st.subheader("AI provider")
     st.caption("BYOK: each user brings their own Groq/Gemini key. Keys are kept only "
                "in your browser session — never stored in the database, on disk, or in GitHub.")

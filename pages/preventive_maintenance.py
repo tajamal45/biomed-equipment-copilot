@@ -16,7 +16,7 @@ def _rows(plans):
 
 
 def render(user):
-    st.title("Preventive Maintenance")
+    st.title("🗓 Maintenance")
     st.caption("Authorized staff set every schedule and due date from manufacturer "
                "documentation and hospital policy. The AI does not prescribe intervals.")
     with get_session() as s:

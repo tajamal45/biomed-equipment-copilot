@@ -25,7 +25,14 @@ h1,h2,h3{color:var(--navy);letter-spacing:-.01em}
 .topbar b{color:var(--navy)} .topbar span{color:var(--muted);font-size:.85rem}
 .disclaimer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--border);
  padding-top:10px;margin-top:24px}
-.stButton button{border-radius:9px}
+.stButton button{border-radius:10px;min-height:44px;font-size:1rem}
+section[data-testid="stSidebar"] .stButton button{text-align:left;justify-content:flex-start;
+ background:rgba(255,255,255,.08);color:#e8eff5;border:1px solid rgba(255,255,255,.18)}
+section[data-testid="stSidebar"] .stButton button[kind="primary"]{background:#1769c2;color:#fff;border-color:#1769c2}
+section[data-testid="stSidebar"] .stButton button:hover{background:rgba(255,255,255,.16);color:#fff}
+header[data-testid="stHeader"]{display:none}
+.block-container{padding-top:1.2rem;max-width:1200px}
+input,textarea{font-size:1rem !important}
 </style>
 """
 
