@@ -1,7 +1,7 @@
 import streamlit as st
 from ai.rag_engine import answer_question
 from core.database import audit, get_session
-from core.ui import get_provider, provider_status
+from core.ui import get_provider, provider_status, render_byok_inputs
 from database.models import Equipment
 
 EXAMPLES = ["What does the manufacturer document about this fault code?",
@@ -16,6 +16,8 @@ def render(user):
     st.title("AI Equipment Assistant")
     st.caption(f"Provider: {provider_status()} · Answers use only manuals for the exact "
                "selected model, with page citations. Change provider in Settings.")
+    with st.expander("🔑 Your API key (BYOK)", expanded=not get_provider().configured):
+        render_byok_inputs()
     with get_session() as s:
         equipment = s.query(Equipment).order_by(Equipment.equipment_name).all()
         if not equipment:

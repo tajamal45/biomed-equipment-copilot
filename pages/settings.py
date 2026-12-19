@@ -1,16 +1,16 @@
 import streamlit as st
-from core.config import (DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, ROLES, get_secret)
+from core.config import DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, ROLES
 from core.database import audit, get_session
 from core.security import can, hash_password, verify_password
-from core.ui import df_or_empty, provider_status
+from core.ui import df_or_empty, provider_status, render_byok_inputs
 from database.models import AuditLog, User
 
 
 def render(user):
     st.title("Settings")
     st.subheader("AI provider")
-    st.caption("Keys are read from Streamlit secrets / environment variables only — "
-               "never stored in source code or shown here.")
+    st.caption("BYOK: each user brings their own Groq/Gemini key. Keys are kept only "
+               "in your browser session — never stored in the database, on disk, or in GitHub.")
     st.session_state["provider"] = st.radio(
         "Provider", ["Groq", "Gemini"],
         index=["Groq", "Gemini"].index(st.session_state.get("provider", "Groq")),
@@ -20,9 +20,8 @@ def render(user):
         "Groq model", st.session_state.get("groq_model", DEFAULT_GROQ_MODEL))
     st.session_state["gemini_model"] = c2.text_input(
         "Gemini model", st.session_state.get("gemini_model", DEFAULT_GEMINI_MODEL))
-    st.info(f"Active: {provider_status()} · GROQ_API_KEY "
-            f"{'set' if get_secret('GROQ_API_KEY') else 'not set'} · GEMINI_API_KEY "
-            f"{'set' if get_secret('GEMINI_API_KEY') else 'not set'}. "
+    render_byok_inputs()
+    st.info(f"Active: {provider_status()}. "
             "The app never switches providers silently; failures are shown to you.")
     st.subheader("Change my password")
     with get_session() as s:

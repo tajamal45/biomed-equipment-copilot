@@ -6,7 +6,7 @@ class GroqProvider(AIProvider):
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         if not self.api_key:
-            raise ProviderError("GROQ_API_KEY is not configured (Streamlit secrets or environment).")
+            raise ProviderError("No Groq API key yet — add your own key in Settings (BYOK).")
         try:
             from groq import Groq
         except ImportError as e:

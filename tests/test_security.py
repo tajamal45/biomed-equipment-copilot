@@ -1,4 +1,5 @@
 import unittest
+from core.config import resolve_api_key
 from core.security import can, hash_password, validate_pdf, verify_password
 
 
@@ -14,6 +15,19 @@ class TestSecurity(unittest.TestCase):
         self.assertIsNotNone(validate_pdf("manual.exe", b"%PDF-1.7"))
         self.assertIsNotNone(validate_pdf("manual.pdf", b"not a pdf"))
         self.assertIsNotNone(validate_pdf("manual.pdf", b""))
+
+    def test_byok_user_key_wins(self):
+        import os
+        os.environ["GROQ_API_KEY"] = "server-key"
+        try:
+            self.assertEqual(resolve_api_key("my-key", "GROQ_API_KEY"),
+                             ("my-key", "your key (BYOK)"))
+            self.assertEqual(resolve_api_key("", "GROQ_API_KEY"),
+                             ("server-key", "server key"))
+            self.assertEqual(resolve_api_key(None, "NO_SUCH_KEY_XYZ"),
+                             (None, "no key"))
+        finally:
+            del os.environ["GROQ_API_KEY"]
 
     def test_roles(self):
         self.assertTrue(can("Administrator", "manage_users"))

@@ -26,7 +26,8 @@ schedules, and reference documented spare parts.
   pdfplumber fallback, page- and heading-preserving chunking, indexing status,
   per-page text preview.
 - **AI Equipment Assistant** — RAG over exact-model manuals only, Groq or
-  Gemini (user-selected, never silently switched), consent checkbox before
+  Gemini (user-selected, never silently switched), **BYOK** (each user pastes their own Groq/Gemini key in Settings; it lives only
+  in their browser session, never stored), consent checkbox before
   excerpts are sent externally, citations `[Manual, p. N, § heading]`,
   retrieval-confidence indicator, safety warnings, and a verbatim-excerpt
   retrieval-only mode when no key is configured.
@@ -61,17 +62,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Configure API keys (either way — never commit real keys):
+API keys are **BYOK (bring your own key)**: after signing in, each user pastes
+their own free Groq key (console.groq.com) or Gemini key (aistudio.google.com)
+in **Settings** (or the key panel on the Assistant page). The key is kept only
+in that browser session — never written to the database, disk, logs, or GitHub —
+and usage counts against the user's own quota. No server API key is needed.
 
-```bash
-# Option A: environment variables
-# Windows PowerShell:  $env:GROQ_API_KEY="..."; $env:GEMINI_API_KEY="..."
-export GROQ_API_KEY="your-groq-key"
-export GEMINI_API_KEY="your-gemini-key"
-
-# Option B: Streamlit secrets
-cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then edit it
-```
+Optional for private deployments: set `GROQ_API_KEY` / `GEMINI_API_KEY` in
+Streamlit secrets or environment variables as a shared fallback when a user has
+not entered their own key. A user's own key always takes precedence.
 
 Run:
 
@@ -124,9 +123,8 @@ Then on [share.streamlit.io](https://share.streamlit.io): **New app** → pick
 the repo/branch, main file `app.py` → **Advanced settings → Secrets**, paste:
 
 ```toml
-GROQ_API_KEY = "..."
-GEMINI_API_KEY = "..."
 ADMIN_PASSWORD = "a-strong-password"
+# No API keys needed here — users bring their own (BYOK) inside the app.
 ```
 
 Deploy. `.gitignore` already excludes `secrets.toml`, the SQLite database, and

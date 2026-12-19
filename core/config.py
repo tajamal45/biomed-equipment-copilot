@@ -45,3 +45,15 @@ def get_secret(name: str) -> str | None:
         return str(val) if val else None
     except Exception:
         return None
+
+
+def resolve_api_key(user_key: str | None, secret_name: str) -> tuple[str | None, str]:
+    """BYOK first: the signed-in user's own session key wins. A server secret is
+    only an optional fallback for private deployments. Returns (key, source)
+    where source is 'your key (BYOK)', 'server key', or 'no key'."""
+    if user_key and user_key.strip():
+        return user_key.strip(), "your key (BYOK)"
+    server = get_secret(secret_name)
+    if server:
+        return server, "server key"
+    return None, "no key"

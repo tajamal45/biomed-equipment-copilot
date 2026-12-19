@@ -48,7 +48,7 @@ def answer_question(session, question: str, manufacturer: str, model_number: str
 
     if provider is None or not provider.configured or not consent_to_send:
         # Extractive fallback: show the documented excerpts themselves, no AI claims.
-        reason = ("No AI provider key configured" if provider is None or not provider.configured
+        reason = ("No API key added yet — add your own in Settings (BYOK)" if provider is None or not provider.configured
                   else "External AI sending not authorized for this question")
         body = "\n\n".join(f"**{r.citation}**\n\n> {r.chunk.chunk_text[:900]}" for r in results[:4])
         return Answer(f"{reason}, so here are the matching manufacturer excerpts verbatim "

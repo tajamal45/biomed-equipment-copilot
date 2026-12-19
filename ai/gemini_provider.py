@@ -6,7 +6,7 @@ class GeminiProvider(AIProvider):
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         if not self.api_key:
-            raise ProviderError("GEMINI_API_KEY is not configured (Streamlit secrets or environment).")
+            raise ProviderError("No Gemini API key yet — add your own key in Settings (BYOK).")
         try:
             from google import genai
             from google.genai import types

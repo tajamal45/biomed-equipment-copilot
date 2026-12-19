@@ -4,7 +4,7 @@ import streamlit as st
 from ai.gemini_provider import GeminiProvider
 from ai.groq_provider import GroqProvider
 from core.config import (DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, DISCLAIMER,
-                         get_secret)
+                         resolve_api_key)
 
 CSS = """
 <style>
@@ -45,19 +45,47 @@ def disclaimer():
     st.markdown(f'<div class="disclaimer">⚕ {DISCLAIMER}</div>', unsafe_allow_html=True)
 
 
-def get_provider():
-    """Selected provider from session state. Never silently switches."""
+def _provider_and_source():
+    """Selected provider from session state. Never silently switches.
+    BYOK: the user's own session key takes precedence over any server key."""
     name = st.session_state.get("provider", "Groq")
     if name == "Gemini":
         model = st.session_state.get("gemini_model", DEFAULT_GEMINI_MODEL)
-        return GeminiProvider(get_secret("GEMINI_API_KEY"), model)
+        key, source = resolve_api_key(st.session_state.get("gemini_api_key"), "GEMINI_API_KEY")
+        return GeminiProvider(key, model), source
     model = st.session_state.get("groq_model", DEFAULT_GROQ_MODEL)
-    return GroqProvider(get_secret("GROQ_API_KEY"), model)
+    key, source = resolve_api_key(st.session_state.get("groq_api_key"), "GROQ_API_KEY")
+    return GroqProvider(key, model), source
+
+
+def get_provider():
+    return _provider_and_source()[0]
 
 
 def provider_status() -> str:
-    p = get_provider()
-    return f"{p.name} · {p.model} · {'key configured' if p.configured else 'no key (retrieval-only mode)'}"
+    p, source = _provider_and_source()
+    state = source if p.configured else "no key — add yours in Settings (retrieval-only mode)"
+    return f"{p.name} · {p.model} · {state}"
+
+
+def _clear_byok_keys():
+    st.session_state["groq_api_key"] = ""
+    st.session_state["gemini_api_key"] = ""
+
+
+def render_byok_inputs():
+    """Bring-your-own-key inputs. Keys live only in this browser session:
+    never written to the database, disk, logs, or GitHub, and cleared on sign-out."""
+    st.markdown("**Your API keys (BYOK)** — paste your own key; it stays in this "
+                "browser session only and is never stored. Your usage counts "
+                "against your own provider quota.")
+    c1, c2 = st.columns(2)
+    c1.text_input("Groq API key", type="password", key="groq_api_key",
+                  placeholder="gsk_…", help="Free key from console.groq.com")
+    c2.text_input("Gemini API key", type="password", key="gemini_api_key",
+                  placeholder="AIza… / AQ.…", help="Free key from aistudio.google.com")
+    if st.session_state.get("groq_api_key") or st.session_state.get("gemini_api_key"):
+        st.button("Remove my keys from this session", on_click=_clear_byok_keys)
 
 
 def df_or_empty(rows: list[dict], empty_msg: str):
