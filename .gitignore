@@ -1,11 +1,10 @@
+.venv/
 __pycache__/
 *.pyc
-.venv/
-venv/
-.env
+data.db
+*.db
+uploads/
 .streamlit/secrets.toml
-data/*.db
-data/manuals/*
-!data/.gitkeep
-*.log
+.env
 .DS_Store
+screenshots/

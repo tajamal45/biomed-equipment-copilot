@@ -1,12 +1,9 @@
 [theme]
-primaryColor = "#1769c2"
-backgroundColor = "#fbfcfd"
-secondaryBackgroundColor = "#eef3f7"
-textColor = "#0f2a44"
+primaryColor = "#0E7C7B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF6F6"
+textColor = "#173A3A"
 font = "sans serif"
 
 [server]
-maxUploadSize = 25
-
-[client]
-showSidebarNavigation = false
+maxUploadSize = 50

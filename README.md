@@ -1,172 +1,143 @@
-# BioMed Equipment Copilot
+# BioMed Equipment Copilot (new)
 
-AI-powered information-retrieval and workflow assistant for **trained hospital
-biomedical engineering personnel**. Search manufacturer manuals, retrieve
-model-specific maintenance information with page-level citations, draft
-maintenance tickets, track manually-authorized preventive-maintenance
-schedules, and reference documented spare parts.
+A simple Streamlit web app for **trained hospital biomedical engineering personnel**.
+It helps you find maintenance information in manufacturer manuals, see the exact
+source page, prepare maintenance tickets, check documented spare-parts references,
+and record preventive-maintenance plans with due dates set by authorized staff.
 
-> **Safety scope:** This is a documentation-retrieval and workflow-support
-> prototype. It is **not** a medical device, clinical decision-support system,
-> repair authorization system, or a substitute for manufacturer training and
-> hospital procedures. AI output is never an officially approved repair
-> procedure. The assistant answers only from uploaded manuals for the exact
-> selected model; when documentation is insufficient it says so instead of
-> guessing. It never invents fault codes, part numbers, or inspection
-> intervals, and never prescribes PM intervals.
+> ⚠️ **Safety:** This is an information-retrieval and workflow-support prototype.
+> It is **not** a medical device, not clinical decision support, not a repair
+> authorization system, and not a replacement for manufacturer service training
+> or hospital procedures. Answers use **only** manuals uploaded for the exact
+> manufacturer + model selected. If the documentation is not enough, the app
+> says so instead of guessing. It never invents fault codes, procedures, part
+> numbers, or maintenance intervals.
 
-## Features
+## Designed from the problem (read this)
 
-- **Dashboard** — live KPIs (equipment, manuals, open/completed tickets,
-  upcoming/overdue PM), recent activity, quick actions. No fake statistics.
-- **Equipment Registry** — exact manufacturer/model identity, search/filters,
-  duplicate serial detection, associated manuals, maintenance history.
-- **Manual Library** — multi-PDF upload (type/size/magic-byte validation,
-  duplicate-hash detection, revision replacement), PyMuPDF extraction with
-  pdfplumber fallback, page- and heading-preserving chunking, indexing status,
-  per-page text preview.
-- **AI Equipment Assistant** — RAG over exact-model manuals only, Groq or
-  Gemini (user-selected, never silently switched), **BYOK** (each user pastes their own Groq/Gemini key in Settings; it lives only
-  in their browser session, never stored), consent checkbox before
-  excerpts are sent externally, citations `[Manual, p. N, § heading]`,
-  retrieval-confidence indicator, safety warnings, and a verbatim-excerpt
-  retrieval-only mode when no key is configured.
-- **Maintenance Tickets** — full lifecycle, AI-assisted draft with documented
-  references (no diagnosis claimed; technician must approve before saving).
-- **Spare Parts Reference** — documented parts only, each tied to a manual +
-  page; no generated part numbers, no substitution recommendations.
-- **Preventive Maintenance** — staff-set schedules/due dates, upcoming/overdue
-  tracking, department/technician filters, calendar chart.
-- **Reports** — department activity, open/completed tickets, overdue PM,
-  equipment records, CSV export, printable summary.
-- **Security** — login, PBKDF2 password hashing, role-based access
-  (Administrator / Biomedical Engineer / Technician), audit log, secrets via
-  environment/Streamlit secrets only.
+This app is built around one job: **find it in the right manual, check the
+page, capture the source, make the ticket** — without a chatbot guessing or
+using the wrong model's information. The full design, in plain words and
+diagrams, is in **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
-## Technology
+## What is inside (big buttons, plain names)
 
-Streamlit · Plotly · Pandas · SQLite + SQLAlchemy · PyMuPDF / pdfplumber ·
-Groq SDK · Google GenAI SDK · lightweight BM25 retrieval (dependency-free,
-reliable on Streamlit Community Cloud; optional Sentence-Transformers dense
-embeddings via `USE_SENTENCE_TRANSFORMERS=1` + `pip install sentence-transformers`).
+- **🏠 Start** — "Which device? What do you need to find?" (fault, inspection,
+  accessory, or service information)
+- **🩺 Devices** — device identity (exact manufacturer + model) so manuals
+  match the right model
+- **📚 Manuals** — upload a manufacturer PDF for one exact model (text read page by page)
+- **🔎 Ask Manual** — 3 steps: pick the exact device, ask, then check the
+  cited source page. If it is not in that manual, the app says so — it never guesses
+- **🎫 Tickets** — draft one from an Ask Manual answer, sources already
+  attached (you review before saving)
+- **🔩 Parts** — documented spare parts only, each tied to a manual + page
+- **🗓️ Maintenance** — PM plans with due dates set by staff; overdue items are highlighted
+- **⚙️ Settings / Help** — Groq key, demo data, help
 
-## Quick start (Windows / macOS / Linux)
+## Mobile + PC
+
+The app works on **both phone and computer** with the same link:
+
+- **On a phone:** big full-width buttons, one column, easy to tap.
+  Start from **🏠 Start → 🔎 Ask Manual**. The menu is at the top-left (☰) if you need it.
+- **On a computer:** sidebar menu on the left, wider layout, buttons in two columns.
+- Ask Manual is always 3 steps: **1** choose the exact device,
+  **2** say what you need to find (Groq key optional — it works without a key),
+  **3** check the cited source page, then capture it into a ticket.
+
+## Login (read this first)
+
+- **Username: `admin`**
+- **Password:** the `ADMIN_PASSWORD` set in Streamlit secrets when deploying.
+- If no password was set, the first-time password is `admin123`. Set a real
+  `ADMIN_PASSWORD` before sharing the app.
+
+## Free Groq AI key (BYOK — bring your own key)
+
+1. Go to [console.groq.com](https://console.groq.com) and sign in (free).
+2. Open **API Keys** → **Create API Key** → copy the key.
+3. In this app, go to **🔎 Ask Manual** (or Settings / Help), paste your key,
+   tap **Load models from my key**, and pick a model from the list.
+4. Your key stays only in your browser session. It is never saved in the
+   database, never logged, and never put on GitHub.
+
+No key? The app still works: Ask Manual shows the exact manual excerpts
+(retrieval-only mode).
+
+## Test it in 1 minute (demo data)
+
+Sign in → **⚙️ Settings / Help** → **Load demo data** → **🔎 Ask Manual** →
+pick **Acme — VitaMonitor X100** → ask: *What does fault code E42 mean?*
+You should get the demo answer citing page 12. (Acme/VitaMonitor are fictional.)
+
+## Run on your own computer
 
 ```bash
-git clone <your-repo-url>
-cd biomed-equipment-copilot
-python -m venv .venv
-# Windows:  .venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-API keys are **BYOK (bring your own key)**: after signing in, each user pastes
-their own free Groq key (console.groq.com) or Gemini key (aistudio.google.com)
-in **Settings** (or the key panel on the Assistant page), tap **Load models
-from my key**, and pick from the dropdown of models that key can actually use. The key is kept only
-in that browser session — never written to the database, disk, logs, or GitHub —
-and usage counts against the user's own quota. No server API key is needed.
-
-Optional for private deployments: set `GROQ_API_KEY` / `GEMINI_API_KEY` in
-Streamlit secrets or environment variables as a shared fallback when a user has
-not entered their own key. A user's own key always takes precedence.
-
-Run:
-
-```bash
 streamlit run app.py
 ```
 
-First login (only when no users exist): **`admin` / `admin123`** — change it
-immediately in Settings, or set `ADMIN_USERNAME` / `ADMIN_PASSWORD` before the
-first run. Create engineer/technician accounts in Settings (Administrator).
+Then open the link Streamlit shows. Username `admin`, password `admin123`
+(unless you set `ADMIN_PASSWORD`).
 
-The app also works **without any API key**: the assistant then returns the
-matching manual excerpts verbatim with citations (retrieval-only mode).
+## Put it on GitHub (new repo)
 
-Optional fictional demo data (test citations before uploading a real manual):
+1. On [github.com](https://github.com), create a **new empty public** repository
+   named **`biomed-equipment-copilot-new`**
+   (do **not** tick "Add a README" — it must be empty).
+2. In this folder, run:
 
 ```bash
-python scripts/seed_demo.py
-# Then ask, for Acme VitaMonitor X100: "What does fault code E42 mean?"
+git init
+git add .
+git commit -m "BioMed Equipment Copilot (new)"
+git branch -M main
+git remote add origin https://github.com/<your-username>/biomed-equipment-copilot-new.git
+git push -u origin main
 ```
 
-Models are configurable in Settings or via `GROQ_MODEL` / `GEMINI_MODEL`
-(defaults: `llama-3.3-70b-versatile`, `gemini-2.5-flash` — check your
-provider's current free-tier catalogue and adjust).
+Never commit API keys, `secrets.toml`, the database (`data.db`), or uploaded
+manuals — `.gitignore` already blocks them.
+
+## Deploy free on Streamlit Community Cloud
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. **New app** → repository `biomed-equipment-copilot-new`, branch `main`,
+   main file **`app.py`**.
+3. Open **Advanced settings → Secrets** and paste only this (use a **new** password):
+
+```toml
+ADMIN_PASSWORD = "your-new-strong-password"
+```
+
+No Groq key is needed in Secrets — each user adds their own free key inside the app.
+
+4. Tap **Deploy**. When it opens, sign in with username **`admin`** and your new password.
+
+Note: Streamlit Community Cloud storage is temporary — the database and uploaded
+manuals can reset when the app restarts/redeploys. This is a prototype/pilot setup,
+not a hospital production system.
 
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
-# or: pip install pytest && pytest -q
 ```
 
-Covers: answer-with-citation, missing-answer (no fabrication), similar-model
-isolation (`X100` vs `X1000`), conflicting manuals staying model-scoped,
-provider-failure handling, ticket drafts, PM overdue/completion, exact-model
-spare-parts search, page preservation, PDF validation, password hashing, roles.
-
-## GitHub + Streamlit Community Cloud deployment
-
-```bash
-git init
-git add .
-git commit -m "BioMed Equipment Copilot MVP"
-git branch -M main
-git remote add origin https://github.com/<you>/biomed-equipment-copilot.git
-git push -u origin main
-```
-
-Then on [share.streamlit.io](https://share.streamlit.io): **New app** → pick
-the repo/branch, main file `app.py` → **Advanced settings → Secrets**, paste:
-
-```toml
-ADMIN_PASSWORD = "a-strong-password"
-# No API keys needed here — users bring their own (BYOK) inside the app.
-```
-
-Deploy. `.gitignore` already excludes `secrets.toml`, the SQLite database, and
-uploaded manuals.
-
-## Security considerations
-
-- Never commit API keys, `secrets.toml`, hospital records, or confidential /
-  copyrighted manuals to GitHub. Uploaded manuals and the database live in
-  `data/` and are git-ignored.
-- External AI calls send only the retrieved manual excerpts for that question,
-  and only after the user ticks the authorization checkbox. Do not enter
-  patient-identifiable or confidential hospital information.
-- Streamlit Community Cloud storage is **ephemeral**: the SQLite DB and
-  uploaded manuals reset on redeploy/restart. For real hospital use, point
-  `DATABASE_URL` at a managed Postgres and store manuals in object storage,
-  behind hospital SSO/VPN — this prototype's built-in login is not a
-  substitute for institutional identity management.
-- Scanned-image PDFs have no extractable text; OCR them before upload (the app
-  reports this instead of indexing nothing silently).
-
-## Known limitations
-
-- BM25 keyword retrieval by default (exact terminology works best; fault codes
-  and part numbers retrieve well). Optional dense embeddings available.
-- No OCR, no table-structure extraction, no multi-hospital tenancy.
-- Free-tier AI models/quotas change; model names are configurable for that reason.
-- Single-file SQLite suits a prototype/pilot, not concurrent hospital-wide use.
+Covers the safety gates: no device = blocked, wrong-model isolation
+(X100 vs X1000), insufficient evidence = no invented answer (Groq not
+called), citation page numbers, ticket drafts carrying captured sources,
+staff-set PM dates, documented parts, and Groq model filtering.
 
 ## Project structure
 
 ```
-app.py                  Entry point: login, sidebar navigation, top bar
-pages/                  Dashboard, equipment, manuals, assistant, tickets,
-                        spare parts, preventive maintenance, reports, settings
-core/                   Config/secrets, database, security/RBAC, UI theme
-ai/                     Provider abstraction (Groq, Gemini), prompts,
-                        exact-model retrieval, grounded RAG engine
-document_processing/    PDF extraction, chunking, embeddings/BM25, indexing
-services/               Equipment, manual, ticket, spare-parts, PM logic
-database/               SQLAlchemy models (+ migrations placeholder)
-tests/                  unittest suite (pytest-compatible)
-.streamlit/             Theme config + secrets template
+app.py                  Thin Streamlit entry point
+ARCHITECTURE.md         Problem-first design (start here)
+domain/                 Safety rules + entities from the problem statement
+application/            Use-cases: identify -> ingest -> ask -> capture -> ticket
+infrastructure/         SQLite, PDF extraction, retrieval index, Groq adapter
+ui/                     Start workflow, pages, components, responsive CSS
+tests/                  Automated tests
 ```
